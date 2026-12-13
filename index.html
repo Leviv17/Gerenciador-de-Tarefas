@@ -1,20 +1,129 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Gerenciador de Tarefas</title>
-        <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-        <button id="toggleBtn">Modo Escuro</button>
-        <h1>Gerenciador de Tarefas</h1>
-        <strong><ul id="taskList"></ul></strong>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F9B768">
+  <title>Meu Calendário • Organizador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Englebert&family=Neucha&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Meu calendário">
+        <span class="brand-mark">🗓️</span>
+        <span>MeuCantinho.com<span class="brand-sub">agenda & ideias</span></span>
+      </a>
+      <div class="top-actions">
+        <span class="today-label" id="todayLabel"></span>
+        <button class="icon-button" id="notificationBtn" type="button" title="Ativar notificações" aria-label="Ativar notificações">🔔</button>
+        <button class="today-button" id="todayBtn" type="button">Hoje</button>
+      </div>
+    </header>
 
-        <div class="textingArea">
-            <input type="text" id="taskInput" placeholder="Digite uma tarefa..."><br>
-            <button id="addTaskBtn">Add</button>
+    <main class="workspace">
+      <section class="calendar-paper" aria-label="Calendário">
+        <div class="calendar-heading">
+          <div>
+            <p class="eyebrow">UM DIA DE CADA VEZ</p>
+            <h1 id="monthTitle">Dezembro <span id="yearTitle">2026</span></h1>
+          </div>
+          <div class="month-controls">
+            <button class="arrow-button" id="prevMonth" aria-label="Mês anterior">←</button>
+            <button class="arrow-button" id="nextMonth" aria-label="Próximo mês">→</button>
+          </div>
         </div>
-        <script src="script.js"></script>
-    </body>
+
+        <div class="calendar-grid weekday-row" aria-hidden="true">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div class="calendar-grid days-grid" id="calendarGrid"></div>
+
+        <div class="calendar-footer">
+          <span><i class="legend-dot blue"></i> lembretes</span>
+          <span><i class="legend-dot pink"></i> compromissos</span>
+          <span><i class="legend-dot yellow"></i> ideias</span>
+          <span class="footer-note">feito à mão, no seu ritmo ✎</span>
+        </div>
+      </section>
+
+      <aside class="notebook" id="notebook">
+        <button class="notebook-handle" id="sidebarToggle" type="button" aria-expanded="true" aria-controls="notebookContent">
+          <span class="handle-icon">✎</span><span class="handle-text">Meu caderno</span><span class="handle-chevron">⌄</span>
+        </button>
+        <div class="notebook-content" id="notebookContent">
+          <div class="notebook-title">
+            <p class="eyebrow">SEU ESPAÇO</p>
+            <h2>Anotações <span>✿</span></h2>
+            <p class="selected-date" id="selectedDateLabel"></p>
+          </div>
+
+          <section class="side-section day-section">
+            <div class="section-title"><h3>Post-its do dia</h3><span class="tiny-count" id="dayCount">0</span></div>
+            <div id="dayNotes" class="postit-stack empty-state">Nenhum lembrete por aqui. Adicione um! 🌱</div>
+            <form id="reminderForm" class="quick-form">
+              <input id="reminderText" type="text" maxlength="100" placeholder="Escreva um lembrete..." aria-label="Texto do lembrete" required>
+              <div class="form-row">
+                <input id="reminderTime" type="time" aria-label="Horário do lembrete">
+                <select id="reminderColor" aria-label="Cor do post-it">
+                  <option value="blue">Azul</option><option value="pink">Rosa</option><option value="yellow">Amarelo</option><option value="green">Verde</option>
+                </select>
+                <button class="add-button" type="submit" aria-label="Adicionar lembrete">+</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="side-section">
+            <div class="section-title"><h3>Tarefas semanais</h3><span class="tiny-count" id="weeklyCount">0/0</span></div>
+            <form class="task-form" id="weeklyForm">
+              <input id="weeklyInput" type="text" maxlength="100" placeholder="Nova tarefa semanal..." required>
+              <button type="submit" aria-label="Adicionar tarefa semanal">+</button>
+            </form>
+            <ul class="check-list" id="weeklyList"></ul>
+          </section>
+
+          <section class="side-section">
+            <div class="section-title"><h3>Tarefas do mês</h3><span class="tiny-count" id="monthlyCount">0/0</span></div>
+            <form class="task-form" id="monthlyForm">
+              <input id="monthlyInput" type="text" maxlength="100" placeholder="Nova tarefa do mês..." required>
+              <button type="submit" aria-label="Adicionar tarefa mensal">+</button>
+            </form>
+            <ul class="check-list" id="monthlyList"></ul>
+          </section>
+
+          <section class="side-section notes-section">
+            <div class="section-title"><h3>Anotações livres</h3><span>✧</span></div>
+            <textarea id="freeNotes" placeholder="Rabisque ideias, pensamentos, coisas para lembrar..."></textarea>
+            <p class="save-hint" id="saveHint">Suas anotações são salvas neste dispositivo.</p>
+          </section>
+          <div class="notebook-bottom">um espacinho para organizar a cabeça ♡</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="reminderModal" hidden>
+    <section class="reminder-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+      <p class="eyebrow">UM LEMBRETE ESPECIAL</p>
+      <h2 id="modalTitle">Adicionar post-it</h2>
+      <p id="modalDate"></p>
+      <form id="modalForm">
+        <input id="modalText" type="text" maxlength="100" placeholder="O que você quer lembrar?" required>
+        <div class="form-row">
+          <input id="modalTime" type="time" aria-label="Horário">
+          <select id="modalColor" aria-label="Cor do post-it">
+            <option value="blue">Azul</option><option value="pink">Rosa</option><option value="yellow">Amarelo</option><option value="green">Verde</option>
+          </select>
+        </div>
+        <button class="primary-button" type="submit">Guardar no calendário</button>
+      </form>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
 </html>
